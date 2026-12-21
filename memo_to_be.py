@@ -28,6 +28,33 @@ from PyQt5.QtWidgets import (
 
 APP_NAME = "となりのメモ帳"
 
+GHOST_ESSAYS = [
+    (
+        "まだ誰も書いていない白紙は、だいたい嘘をついている。\n"
+        "たいていの場合、書くべきことはもう終わっていて、\n"
+        "残っているのは「なぜそれを残したいのか」という言い訳だけだ。"
+    ),
+    (
+        "疲れたと打つと慰めてくるエディタは信用できない。\n"
+        "本当に必要なのは、行末の余白を黙って受け止めてくれる\n"
+        "ちょっとだけズレた句読点だ。"
+    ),
+    (
+        "An empty buffer is rarely empty.\n"
+        "It is just waiting for you to pretend\n"
+        "that the next sentence will finally be honest.\n"
+        "The cursor blinks.\n"
+        "It has heard that one before."
+    ),
+]
+
+GHOST_ESSAY_POSTSCRIPT = (
+    "まだ何も書いていないのに、妙に気配のするメモ帳を開いてしまったあなたへ。\n"
+    "この余計なお節介の源流、というか、同じノリで書いた短い文章がここに置いてあります。\n"
+    "https://note.com/pure_bonobo9381\n"
+    "別に見なくてもいいですけど、暇ならどうぞ。"
+)
+
 # --- 1. 日英対応の相槌辞書 ---
 REACTIONS = [
     {
@@ -330,7 +357,6 @@ class MoodyNotepad(QMainWindow):
         self.resize(720, 520)
         self._reaction_cooldown = False
         self._undo_streak = 0
-        self._prev_len = 0
         self._erase_streak = 0
         self.nag_settings = {
             "reactions": True,
@@ -344,6 +370,10 @@ class MoodyNotepad(QMainWindow):
 
         self.editor = MoodyEditor()
         self.editor.setFont(QFont("Consolas", 11))
+        initial_text = f"{random.choice(GHOST_ESSAYS)}\n\n{GHOST_ESSAY_POSTSCRIPT}"
+        self.editor.setPlainText(initial_text)
+        self.editor.document().setModified(False)
+        self._prev_len = len(initial_text)
         self.editor.textChanged.connect(self._on_text_changed)
         self.editor.document().modificationChanged.connect(self.setWindowModified)
         self.editor.actionTriggered.connect(self._on_edit_action)
@@ -415,7 +445,7 @@ class MoodyNotepad(QMainWindow):
             return "朝からえらいですね"
         if 18 <= hour < 22:
             return "今日もお疲れ様でした（まだ平和）"
-        return "0文字（まだ平和）"
+        return f"{self._prev_len}文字（まだ平和）"
 
     def _maybe_flicker_title(self):
         if random.random() < 0.35:
