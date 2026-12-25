@@ -508,7 +508,7 @@ class MoodyNotepad(QMainWindow):
 
             if not any(self.nag_settings.values()):
                 self.watch_label.setText("※ 様子を見ています")
-                self.sneaky_restore_timer.start(60000)
+                self.sneaky_restore_timer.start(600000)
             else:
                 self.watch_label.setText("")
                 self.sneaky_restore_timer.stop()
@@ -615,7 +615,7 @@ class MoodyNotepad(QMainWindow):
             self._set_cooldown(1500)
             return
 
-        tail = text[-60:].lower()
+        tail = prefix[-60:].lower()
         for entry in REACTIONS:
             for trig in entry["triggers"]:
                 is_ascii = trig.isascii()
